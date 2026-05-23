@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach AI - High Volume Progression Matrix</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* INTRODUCING THEME PARAMETERS (DEFAULT DARK) */
+        :root[data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --success-hover: #059669;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --border-color: #334155;
+            --master-log-color: #8b5cf6;
+            --master-log-hover: #7c3aed;
+            --coach-btn-color: #f59e0b;
+            --coach-btn-hover: #d97706;
+            --input-bg: #0f172a;
+            --table-header-bg: #0f172a;
+            --scrollbar-track: #0f172a;
+            --scrollbar-thumb: #475569;
+        }
+
+        :root[data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --success-color: #10b981;
+            --success-hover: #059669;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --border-color: #cbd5e1;
+            --master-log-color: #7c3aed;
+            --master-log-hover: #6d28d9;
+            --coach-btn-color: #d97706;
+            --coach-btn-hover: #b45309;
+            --input-bg: #f8fafc;
+            --table-header-bg: #e2e8f0;
+            --scrollbar-track: #f1f5f9;
+            --scrollbar-thumb: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1250px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dashboard-header h1 { margin: 0; font-size: 2rem; color: var(--text-primary); text-align: left; }
+
+        .auth-actions-header { display: flex; align-items: center; gap: 12px; }
+
+        /* THEME TOGGLE RADIAL COMPONENT */
+        .theme-toggle-btn {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle-btn:hover {
+            background-color: var(--input-bg);
+        }
+
+        .logout-btn {
+            background-color: #475569; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: background-color 0.2s;
+        }
+        .logout-btn:hover { background-color: #334155; }
+
+        .creator-section {
+            background-color: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color); padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .creator-section h4 { margin: 0; font-size: 1.1rem; color: var(--text-primary); min-width: 160px; }
+        .creator-input { background-color: var(--input-bg); color: var(--text-primary); padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; flex: 1; min-width: 180px; }
+        .creator-select-icon { background-color: var(--input-bg); color: var(--text-primary); padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; width: 65px; }
+        .add-exercise-btn { background-color: var(--accent-color); color: white; width: auto; padding: 8px 20px; }
+        .add-exercise-btn:hover { background-color: var(--accent-hover); }
+
+        .reorder-toggle-btn { background-color: #0284c7; color: white; width: auto; padding: 8px 20px; }
+        .reorder-toggle-btn.sorting-active { background-color: #f59e0b; animation: pulseGlow 1.5s infinite; }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        .tiles-grid {
+            display: flex; flex-direction: row; flex-wrap: wrap; gap: 20px; width: 100%; justify-content: flex-start; align-items: stretch;
+        }
+
+        .exercise-tile {
+            background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15); border: 1px solid var(--border-color); padding: 20px; box-sizing: border-box;
+            flex: 0 1 calc(25% - 15px); min-width: 280px; height: 635px; 
+            display: flex; flex-direction: column; justify-content: flex-start; transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s, border-color 0.3s;
+        }
+        .exercise-tile:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); }
+
+        .exercise-tile.sorting-mode { cursor: move; border: 2px dashed #f59e0b; }
+        .exercise-tile.drag-over-active { background-color: var(--input-bg); border-color: #d97706; transform: scale(0.98); }
+
+        @media (max-width: 1200px) { .exercise-tile { flex: 0 1 calc(50% - 10px); } }
+        @media (max-width: 680px) {
+            .exercise-tile { flex: 1 1 100%; height: auto; min-height: 635px; }
+            .creator-section { flex-direction: column; align-items: stretch; }
+            .add-exercise-btn, .reorder-toggle-btn { width: 100%; }
+        }
+
+        .tile-title {
+            font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+        }
+        .tile-title::before { content: ''; display: inline-block; width: 5px; height: 18px; background-color: var(--accent-color); border-radius: 2px; flex-shrink: 0; }
+        .exercise-icon { margin-right: auto; }
+
+        .title-text-span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+        .tile-action-inline-btn { background: none; border: none; cursor: pointer; padding: 2px 4px; font-size: 0.85rem; border-radius: 4px; filter: grayscale(1); opacity: 0.5; transition: all 0.2s; color: var(--text-primary); }
+        .tile-action-inline-btn:hover { filter: grayscale(0); opacity: 1; background-color: var(--input-bg); }
+
+        .tile-setup-inputs { display: flex; gap: 10px; margin-bottom: 10px; flex-shrink: 0; }
+        .setup-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .setup-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+        .setup-group input { width: 100%; background-color: var(--input-bg); color: var(--text-primary); padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; }
+
+        .generate-workout-btn {
+            background-color: var(--coach-btn-color); color: #ffffff; border: none; padding: 8px 12px; font-size: 0.85rem; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; margin-bottom: 14px; transition: background-color 0.2s; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .generate-workout-btn:hover { background-color: var(--coach-btn-hover); }
+
+        .sets-tracking-area { display: flex; flex-direction: column; flex-grow: 1; box-sizing: border-box; overflow: hidden; }
+        
+        /* NO SCROLL ON 5, AUTO SCROLL ON 6+ */
+        .sets-rows-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 6px; 
+            margin-bottom: 12px; 
+            max-height: 245px; 
+            overflow-y: auto; 
+            padding-right: 4px; 
+        }
+
+        .sets-rows-container::-webkit-scrollbar { width: 6px; }
+        .sets-rows-container::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 4px; }
+        .sets-rows-container::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+
+        .set-row {
+            display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-color); gap: 4px; flex-shrink: 0; transition: all 0.2s ease; height: 42px; box-sizing: border-box;
+        }
+        .set-row.status-success { background-color: #064e3b !important; border-color: #10b981 !important; color: white; }
+        .set-row.status-success div { color: white !important; }
+        .set-row.status-danger { background-color: #7f1d1d !important; border-color: #ef4444 !important; color: white; }
+        .set-row.status-danger div { color: white !important; }
+
+        .status-buttons { display: flex; gap: 4px; }
+        .status-btn {
+            border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85rem; transition: all 0.15s ease;
+        }
+        .status-btn.tick.active { background-color: #10b981; border-color: #10b981; color: white; }
+        .status-btn.cross.active { background-color: #ef4444; border-color: #ef4444; color: white; }
+
+        .custom-input-wrap { width: 65px; display: none; }
+        .custom-input-wrap.visible { display: block; }
+        .custom-input { width: 100%; background-color: var(--input-bg); color: var(--text-primary); padding: 4px; text-align: center; box-sizing: border-box; font-size: 0.85rem; border: 1px solid var(--border-color); border-radius: 4px; }
+
+        .tile-summary-box { background-color: var(--input-bg); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 12px; font-size: 0.85rem; text-align: center; margin-top: auto; flex-shrink: 0; color: var(--text-secondary); }
+
+        .btn { color: white; border: none; padding: 10px; font-size: 0.95rem; font-weight: 600; border-radius: 6px; cursor: pointer; width: 100%; transition: background-color 0.2s; flex-shrink: 0; }
+        .log-btn { background-color: var(--success-color); }
+        .log-btn:hover { background-color: var(--success-hover); }
+
+        .master-log-btn { background-color: var(--master-log-color); width: auto; padding: 12px 24px; font-size: 1rem; box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.2); }
+        .master-log-btn:hover { background-color: var(--master-log-hover); }
+
+        .action-cell { display: flex; gap: 6px; justify-content: center; align-items: center; }
+        .view-row-btn { background-color: transparent; color: var(--accent-color); border: 1px solid transparent; padding: 4px 8px; font-size: 1.1rem; cursor: pointer; border-radius: 4px; }
+        .delete-row-btn { background-color: transparent; color: var(--danger-color); border: 1px solid transparent; padding: 4px 8px; font-size: 1.1rem; cursor: pointer; border-radius: 4px; }
+
+        .database-section { background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid var(--border-color); padding: 25px; width: 100%; box-sizing: border-box; transition: background-color 0.3s, border-color 0.3s; }
+        .database-section h3 { margin: 0 0 15px 0; font-size: 1.4rem; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; color: var(--text-primary); }
+        .db-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; align-items: center; }
+        .db-controls select { background-color: var(--input-bg); color: var(--text-primary); padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.95rem; }
+
+        .export-btn { background-color: #10b981; width: auto; padding: 8px 16px; }
+        .analyze-btn { background-color: #0284c7; width: auto; padding: 8px 16px; margin-right: 8px; }
+        .analyze-btn:hover { background-color: #0369a1; }
+        .clear-btn { background-color: #b91c1c; margin-left: auto; width: auto; padding: 8px 16px; }
+
+        .table-container { overflow-x: auto; max-height: 300px; border: 1px solid var(--border-color); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; text-align: left; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; color: var(--text-primary); }
+        th { background-color: var(--table-header-bg); position: sticky; top: 0; font-weight: 600; }
+
+        .analytics-section { background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid var(--border-color); padding: 25px; width: 100%; box-sizing: border-box; display: none; }
+        .analytics-section.visible { display: block; }
+        .analytics-section h3 { margin: 0 0 20px 0; font-size: 1.4rem; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; color: var(--text-primary); }
+        
+        .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; }
+        @media (max-width: 850px) { .charts-grid { grid-template-columns: 1fr; } }
+        .chart-wrapper { background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; height: 260px; position: relative; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-window { background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); width: 90%; max-width: 450px; padding: 20px; box-sizing: border-box; transform: translateY(-20px); transition: transform 0.2s ease; border: 1px solid var(--border-color); color: var(--text-primary); }
+        .modal-overlay.active .modal-window { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; }
+        .modal-body-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; margin-bottom: 15px; }
+        .modal-list-item { display: flex; justify-content: space-between; background-color: var(--input-bg); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.95rem; }
+        .close-modal-btn { background: none; border: none; color: var(--text-primary); font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div class="header-top-row">
+            <h1>Workout Project</h1>
+            <div class="auth-actions-header">
+                <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleDashboardTheme()">☀️ Light Mode</button>
+                <button class="btn master-log-btn" onclick="commitAllColumnsToDatabase()">💾 Log Entire Session</button>
+                <button class="logout-btn" onclick="handleApplicationLogout()">Logout</button>
+            </div>
+        </div>
+        <p style="color: var(--text-secondary); margin: 6px 0 0 0; width: 100%; text-align: left;">High-performance, volume-regulated automatic progression matrix engine.</p>
+    </div>
+
+    <div class="creator-section">
+        <h4>Add Dynamic Discipline</h4>
+        <input type="text" id="newExerciseName" class="creator-input" placeholder="e.g., Weighted Pull-Up, Squat...">
+        <select id="newExerciseIcon" class="creator-select-icon">
+            <option value="💪">💪</option><option value="🧗">🧗</option>
+            <option value="🏋️">🏋️</option><option value="🧩">🧩</option>
+            <option value="🏃">🏃</option><option value="🤸">🤸</option>
+            <option value="🔥">🔥</option><option value="⚡">⚡</option>
+        </select>
+        <button class="btn add-exercise-btn" onclick="submitNewExerciseTypeToServer()">Add To Block</button>
+        <button id="reorderToggleBtn" class="btn reorder-toggle-btn" onclick="toggleRearrangeLayoutMode()">↕️ Re-order Prescriptions</button>
+    </div>
+
+    <div class="tiles-grid" id="dynamicCardsWrapperContainer"></div>
+
+    <div class="database-section">
+        <h3>Training Lifecycle Records</h3>
+        <div class="db-controls">
+            <select id="dbFilter" onchange="renderGlobalDatabaseTable()">
+                <option value="All">Review All Block Entries</option>
+            </select>
+            <button class="btn analyze-btn" onclick="toggleAnalyticsBlock()">Analyze Velocity Trends</button>
+            <button class="btn export-btn" onclick="promptExportChoice()">Export Block History (CSV)</button>
+            <button class="btn clear-btn" onclick="wipeLocalLogs()">Wipe Dataset</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date/Time</th><th>Exercise Name</th><th>Target Split</th><th>Expected Total</th><th>Actual Total Done</th><th style="width: 100px; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="databaseTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="analytics-section" id="analyticsBlock">
+        <h3>Performance Analysis Graphs</h3>
+        <div class="charts-grid" id="dynamicChartsGridWrapper"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="detailsModalOverlay" onclick="closeModalWindow()">
+    <div class="modal-window" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h4 id="modalExerciseTitle">Exercise Details</h4>
+            <button class="close-modal-btn" onclick="closeModalWindow()">&times;</button>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;" id="modalTimestampLabel"></div>
+        <div class="modal-body-list" id="modalDetailedRowsContainer"></div>
+        <button class="btn log-btn" onclick="closeModalWindow()">Dismiss View</button>
+    </div>
+</div>
+
+<script>
+    let dynamicRegisteredExercises = [];
+    let masterWorkoutLogs = [];
+    let layoutDebounceTimers = {};
+    let activeChartInstances = {};
+    
+    let isSortingModeActive = false;
+    let currentlyDraggedTileNode = null;
+
+    // LOCAL STORAGE MANAGEMENT FOR THEMES
+    window.addEventListener('DOMContentLoaded', async () => {
+        const cachedTheme = localStorage.getItem('coach-panel-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', cachedTheme);
+        updateThemeToggleButtonUI(cachedTheme);
+        
+        await loadDynamicExerciseSchemaList();
+    });
+
+    function toggleDashboardTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        localStorage.setItem('coach-panel-theme', nextTheme);
+        updateThemeToggleButtonUI(nextTheme);
+        
+        if (document.getElementById('analyticsBlock').classList.contains('visible')) {
+            generateTrendCharts(); // Redraws graphs to balance grid coordinates visibility
+        }
+    }
+
+    function updateThemeToggleButtonUI(theme) {
+        const btn = document.getElementById('themeToggleBtn');
+        if (theme === 'dark') {
+            btn.textContent = "☀️ Light Mode";
+        } else {
+            btn.textContent = "🌙 Dark Mode";
+        }
+    }
+
+    async function loadDynamicExerciseSchemaList() {
+        try {
+            const res = await fetch('/api/exercises');
+            if (res.status === 401) { window.location.href = '/login'; return; }
+            dynamicRegisteredExercises = await res.json();
+            
+            buildExerciseHTMLCardsStructure();
+            buildDatabaseFilterMenuDropdown();
+            buildChartCanvasesGridElements();
+            
+            await syncUserPreferencesFromServer();
+            await syncLogsFromServer();
+        } catch (e) { console.error("Error building system interface layout engine:", e); }
+    }
+
+    function buildExerciseHTMLCardsStructure() {
+        const wrapper = document.getElementById('dynamicCardsWrapperContainer');
+        wrapper.innerHTML = '';
+
+        dynamicRegisteredExercises.forEach(ex => {
+            const tile = document.createElement('div');
+            tile.className = 'exercise-tile';
+            tile.id = `tile-${ex.exercise_key}`;
+            tile.setAttribute('data-key', ex.exercise_key);
+            
+            tile.innerHTML = `
+                <div class="tile-title" data-name="${ex.exercise_name}">
+                    <span class="title-text-span" title="${ex.exercise_name}">${ex.exercise_name}</span>
+                    <span class="exercise-icon">${ex.icon}</span>
+                    <button class="tile-action-inline-btn edit-action-btn" title="Rename" onclick="renameExerciseRoutineType('${ex.exercise_key}')">✏️</button>
+                    <button class="tile-action-inline-btn delete-action-btn" title="Remove" onclick="deleteExerciseRoutineType('${ex.exercise_key}')">❌</button>
+                </div>
+                <div class="tile-setup-inputs">
+                    <div class="setup-group"><label>Sets</label><input type="number" class="input-sets" min="1" value="4" oninput="handleSetsInputUpdate('${ex.exercise_key}')"></div>
+                    <div class="setup-group"><label>Reps</label><input type="number" class="input-reps" min="1" value="10" oninput="handleInputUpdate('${ex.exercise_key}')"></div>
+                </div>
+                <button class="generate-workout-btn" onclick="generateSmartProgressionWorkout('${ex.exercise_key}')">📋 Auto-Regulate Targets</button>
+                <div class="sets-tracking-area">
+                    <div class="sets-rows-container" id="container-${ex.exercise_key}"></div>
+                    <div class="tile-summary-box">Prescribed Vol: <span id="tgt-${ex.exercise_key}">0</span> | Executed: <span id="act-${ex.exercise_key}" style="font-weight:bold; color:#10b981;">0</span></div>
+                    <button class="btn log-btn save-action-btn" onclick="commitRowToDatabase('${ex.exercise_key}')">Log Single Exercise</button>
+                </div>
+            `;
+            wrapper.appendChild(tile);
+            regenerateWorkoutRows(ex.exercise_key);
+        });
+
+        if (isSortingModeActive) applyDragSortingEventListeners();
+    }
+
+    function generateSmartProgressionWorkout(tileId) {
+        const tile = document.getElementById(`tile-${tileId}`);
+        const cleanExerciseName = tile.querySelector('.tile-title').getAttribute('data-name');
+        const historyRows = masterWorkoutLogs.filter(log => log.exercise === cleanExerciseName);
+        
+        let targetSets = 4;
+        let targetReps = 10;
+
+        if (historyRows.length > 0) {
+            const lastLog = historyRows[0]; 
+            const configSplit = lastLog.splitSignature.split('x');
+            const prevSets = parseInt(configSplit[0]) || 4;
+            const prevReps = parseInt(configSplit[1]) || 10;
+            const expectedTotal = lastLog.expectedRepsTotal;
+            const actualTotal = lastLog.actualRepsTotal;
+
+            if (expectedTotal > 0) {
+                const efficiencyRate = actualTotal / expectedTotal;
+
+                if (actualTotal >= expectedTotal) {
+                    let progressiveReps = Math.ceil(prevReps * 1.05);
+                    if (progressiveReps === prevReps) progressiveReps += 1;
+
+                    if (progressiveReps > 15) {
+                        targetSets = prevSets + 1;
+                        targetReps = 10;
+                    } else {
+                        targetSets = prevSets;
+                        targetReps = progressiveReps;
+                    }
+                } 
+                else if (efficiencyRate >= 0.85 && efficiencyRate < 1.00) {
+                    targetSets = prevSets;
+                    targetReps = prevReps;
+                } 
+                else {
+                    const averageDeficit = Math.ceil((expectedTotal - actualTotal) / prevSets);
+                    targetSets = prevSets;
+                    targetReps = Math.max(5, prevReps - averageDeficit);
+                }
+            }
+        }
+
+        tile.querySelector('.input-sets').value = targetSets;
+        tile.querySelector('.input-reps').value = targetReps;
+        handleInputUpdate(tileId);
+    }
+
+    function toggleRearrangeLayoutMode() {
+        const toggleBtn = document.getElementById('reorderToggleBtn');
+        isSortingModeActive = !isSortingModeActive;
+
+        if (isSortingModeActive) {
+            toggleBtn.textContent = "💾 Freeze Ordered Sequence";
+            toggleBtn.classList.add('sorting-active');
+            applyDragSortingEventListeners();
+        } else {
+            toggleBtn.textContent = "↕️ Re-order Prescriptions";
+            toggleBtn.classList.remove('sorting-active');
+            saveNewLayoutSequenceToServer();
+        }
+    }
+
+    function applyDragSortingEventListeners() {
+        const tiles = document.querySelectorAll('.exercise-tile');
+        tiles.forEach(tile => {
+            tile.classList.add('sorting-mode');
+            tile.setAttribute('draggable', 'true');
+            tile.querySelectorAll('input, button').forEach(el => el.style.pointerEvents = 'none');
+
+            tile.addEventListener('dragstart', (e) => {
+                currentlyDraggedTileNode = tile;
+                e.dataTransfer.effectAllowed = 'move';
+                tile.style.opacity = '0.4';
+            });
+
+            tile.addEventListener('dragend', () => {
+                currentlyDraggedTileNode.style.opacity = '1';
+                tiles.forEach(t => t.classList.remove('drag-over-active'));
+                currentlyDraggedTileNode = null;
+            });
+
+            tile.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (tile !== currentlyDraggedTileNode) {
+                    tile.classList.add('drag-over-active');
+                }
+                return false;
+            });
+
+            tile.addEventListener('dragleave', () => {
+                tile.classList.remove('drag-over-active');
+            });
+
+            tile.addEventListener('drop', (e) => {
+                e.stopPropagation();
+                if (currentlyDraggedTileNode !== tile) {
+                    const gridContainer = document.getElementById('dynamicCardsWrapperContainer');
+                    const elementsArray = [...gridContainer.querySelectorAll('.exercise-tile')];
+                    const draggedIndex = elementsArray.indexOf(currentlyDraggedTileNode);
+                    const targetIndex = elementsArray.indexOf(tile);
+
+                    if (draggedIndex < targetIndex) {
+                        gridContainer.insertBefore(currentlyDraggedTileNode, tile.nextSibling);
+                    } else {
+                        gridContainer.insertBefore(currentlyDraggedTileNode, tile);
+                    }
+                }
+                return false;
+            });
+        });
+    }
+
+    async function saveNewLayoutSequenceToServer() {
+        const gridContainer = document.getElementById('dynamicCardsWrapperContainer');
+        const elementsArray = [...gridContainer.querySelectorAll('.exercise-tile')];
+        const keysOrderArray = elementsArray.map(tile => tile.getAttribute('data-key'));
+
+        elementsArray.forEach(tile => {
+            tile.classList.remove('sorting-mode');
+            tile.removeAttribute('draggable');
+            tile.querySelectorAll('input, button').forEach(el => el.style.pointerEvents = 'auto');
+        });
+
+        try {
+            const res = await fetch('/api/exercises/reorder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keysOrderArray })
+            });
+            if (res.ok) { await loadDynamicExerciseSchemaList(); }
+        } catch (e) { console.error("Could not write order mapping adjustments:", e); }
+    }
+
+    function buildDatabaseFilterMenuDropdown() {
+        const filterMenu = document.getElementById('dbFilter');
+        filterMenu.innerHTML = '<option value="All">Review All Block Entries</option>';
+        dynamicRegisteredExercises.forEach(ex => {
+            filterMenu.innerHTML += `<option value="${ex.exercise_name}">${ex.exercise_name}</option>`;
+        });
+    }
+
+    function buildChartCanvasesGridElements() {
+        const grid = document.getElementById('dynamicChartsGridWrapper');
+        grid.innerHTML = '';
+        dynamicRegisteredExercises.forEach(ex => {
+            grid.innerHTML += `<div class="chart-wrapper"><canvas id="chart-${ex.exercise_key}"></canvas></div>`;
+        });
+    }
+
+    async function renameExerciseRoutineType(key) {
+        const matchingEx = dynamicRegisteredExercises.find(ex => ex.exercise_key === key);
+        if (!matchingEx) return;
+
+        const updatedName = prompt(`Modify tracking label profile for "${matchingEx.exercise_name}":`, matchingEx.exercise_name);
+        if (!updatedName || updatedName.trim() === "" || updatedName.trim() === matchingEx.exercise_name) return;
+
+        try {
+            const res = await fetch(`/api/exercises/${key}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newName: updatedName.trim() })
+            });
+            if (res.ok) { await loadDynamicExerciseSchemaList(); }
+        } catch(e) { console.error("Rename transaction sequence error:", e); }
+    }
+
+    async function deleteExerciseRoutineType(key) {
+        const matchingEx = dynamicRegisteredExercises.find(ex => ex.exercise_key === key);
+        if (!matchingEx) return;
+
+        if (confirm(`Confirm permanent removal of prescription block "${matchingEx.exercise_name}"?\nAll history logs under this tag will be removed.`)) {
+            try {
+                const res = await fetch(`/api/exercises/${key}`, { method: 'DELETE' });
+                if (res.ok) { await loadDynamicExerciseSchemaList(); }
+            } catch (e) { console.error("Delete process routing failure:", e); }
+        }
+    }
+
+    async function submitNewExerciseTypeToServer() {
+        const nameInput = document.getElementById('newExerciseName');
+        const iconSelect = document.getElementById('newExerciseIcon');
+        const name = nameInput.value.trim();
+        const icon = iconSelect.value;
+
+        if (!name) { alert("Label name is blank."); return; }
+
+        try {
+            const res = await fetch('/api/exercises', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, icon })
+            });
+            if (res.ok) {
+                nameInput.value = '';
+                await loadDynamicExerciseSchemaList();
+            }
+        } catch (e) { console.error("Failed to post configuration data:", e); }
+    }
+
+    async function syncUserPreferencesFromServer() {
+        try {
+            const res = await fetch('/api/preferences');
+            const prefs = await res.json();
+            prefs.forEach(pref => {
+                const tile = document.getElementById(`tile-${pref.exercise_id}`);
+                if (tile) {
+                    tile.querySelector('.input-sets').value = pref.sets;
+                    tile.querySelector('.input-reps').value = pref.reps;
+                    regenerateWorkoutRows(pref.exercise_id);
+                }
+            });
+        } catch (e) { console.error("Could not load tracking split profiles:", e); }
+    }
+
+    function handleInputUpdate(tileId) {
+        regenerateWorkoutRows(tileId);
+        clearTimeout(layoutDebounceTimers[tileId]);
+        layoutDebounceTimers[tileId] = setTimeout(async () => {
+            const tile = document.getElementById(`tile-${tileId}`);
+            const sets = parseInt(tile.querySelector('.input-sets').value) || 1;
+            const reps = parseInt(tile.querySelector('.input-reps').value) || 0;
+            await fetch('/api/preferences', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exerciseId: tileId, sets, reps })
+            });
+        }, 800);
+    }
+
+    function handleSetsInputUpdate(tileId) {
+        regenerateWorkoutRows(tileId);
+        clearTimeout(layoutDebounceTimers[tileId]);
+        layoutDebounceTimers[tileId] = setTimeout(async () => {
+            const tile = document.getElementById(`tile-${tileId}`);
+            const sets = parseInt(tile.querySelector('.input-sets').value) || 1;
+            const reps = parseInt(tile.querySelector('.input-reps').value) || 0;
+            await fetch('/api/preferences', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exerciseId: tileId, sets, reps })
+            });
+        }, 800);
+    }
+
+    async function syncLogsFromServer() {
+        try {
+            const res = await fetch('/api/logs');
+            masterWorkoutLogs = await res.json();
+            renderGlobalDatabaseTable();
+            if (document.getElementById('analyticsBlock').classList.contains('visible')) {
+                generateTrendCharts();
+            }
+        } catch (e) { console.error("Logs synchronization error:", e); }
+    }
+
+    function toggleAnalyticsBlock() {
+        const panel = document.getElementById('analyticsBlock');
+        panel.classList.toggle('visible');
+        if (panel.classList.contains('visible')) {
+            generateTrendCharts();
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function generateTrendCharts() {
+        const timelineLogs = [...masterWorkoutLogs].reverse();
+        const colorsList = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#0284c7', '#ef4444', '#ec4899', '#f97316'];
+        const activeTheme = document.documentElement.getAttribute('data-theme');
+        const gridLinesColor = activeTheme === 'dark' ? '#334155' : '#cbd5e1';
+        const textTicksColor = activeTheme === 'dark' ? '#94a3b8' : '#475569';
+
+        dynamicRegisteredExercises.forEach((ex, index) => {
+            const filteredData = timelineLogs.filter(log => log.exercise === ex.exercise_name);
+            const labels = filteredData.map(log => log.timestamp.split(' ')[0]);
+            const datasetValues = filteredData.map(log => log.actualRepsTotal);
+            const color = colorsList[index % colorsList.length];
+            const canvas = document.getElementById(`chart-${ex.exercise_key}`);
+            if (!canvas) return;
+            
+            const canvasContext = canvas.getContext('2d');
+            if (activeChartInstances[ex.exercise_key]) { activeChartInstances[ex.exercise_key].destroy(); }
+
+            activeChartInstances[ex.exercise_key] = new Chart(canvasContext, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Structural Volume Done',
+                        data: datasetValues,
+                        borderColor: color,
+                        backgroundColor: color + '1A',
+                        borderWidth: 2.5,
+                        tension: 0.25,
+                        fill: true,
+                        pointBackgroundColor: color,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: `${ex.exercise_name} Progression Curve`, font: { size: 14, weight: 'bold' }, color: activeTheme === 'dark' ? '#ffffff' : '#0f172a' },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridLinesColor }, ticks: { color: textTicksColor } },
+                        x: { grid: { display: false }, ticks: { color: textTicksColor, maxRotation: 45, autoSkip: true, maxTicksLimit: 6 } }
+                    }
+                }
+            });
+        });
+    }
+
+    function regenerateWorkoutRows(tileId) {
+        const tile = document.getElementById(`tile-${tileId}`);
+        if (!tile) return;
+        const setsInput = tile.querySelector('.input-sets');
+        const repsInput = tile.querySelector('.input-reps');
+        
+        let requestedSets = parseInt(setsInput.value);
+        let requestedReps = parseInt(repsInput.value);
+
+        if (isNaN(requestedSets) || requestedSets < 1) requestedSets = 1;
+        if (isNaN(requestedReps) || requestedReps < 0) requestedReps = 0;
+
+        document.getElementById(`tgt-${tileId}`).textContent = requestedSets * requestedReps;
+        const container = document.getElementById(`container-${tileId}`);
+        
+        let existingRows = container.querySelectorAll('.set-row');
+        let currentCount = existingRows.length;
+
+        if (currentCount < requestedSets) {
+            for (let i = currentCount + 1; i <= requestedSets; i++) {
+                const row = document.createElement('div');
+                row.className = 'set-row';
+                row.innerHTML = `
+                    <div style="font-weight:700; font-size:0.85rem; color:var(--text-secondary);">Set ${i}</div>
+                    <div class="status-buttons">
+                        <button class="status-btn tick" onclick="toggleSetProgress(this, true, ${requestedReps}, '${tileId}')">✓</button>
+                        <button class="status-btn cross" onclick="toggleSetProgress(this, false, ${requestedReps}, '${tileId}')">✗</button>
+                    </div>
+                    <div class="custom-input-wrap">
+                        <input type="number" class="custom-input" min="0" value="${requestedReps}" oninput="sumUpTileActualReps('${tileId}')">
+                    </div>
+                `;
+                container.appendChild(row);
+            }
+        } else if (currentCount > requestedSets) {
+            for (let i = currentCount; i > requestedSets; i--) {
+                container.removeChild(existingRows[i - 1]);
+            }
+        } else {
+            existingRows.forEach(row => {
+                const tick = row.querySelector('.status-btn.tick');
+                const cross = row.querySelector('.status-btn.cross');
+                const inputField = row.querySelector('.custom-input');
+                
+                row.querySelector('.status-btn.tick').setAttribute('onclick', `toggleSetProgress(this, true, ${requestedReps}, '${tileId}')`);
+                row.querySelector('.status-btn.cross').setAttribute('onclick', `toggleSetProgress(this, false, ${requestedReps}, '${tileId}')`);
+                
+                if (!tick.classList.contains('active') && !cross.classList.contains('active')) {
+                    inputField.value = requestedReps;
+                }
+            });
+        }
+        sumUpTileActualReps(tileId);
+    }
+
+    function toggleSetProgress(btnElement, isSuccessful, baseReps, tileId) {
+        const mainRow = btnElement.closest('.set-row');
+        const parentButtonGroup = btnElement.parentElement;
+        const inputWrap = mainRow.querySelector('.custom-input-wrap');
+        const inputField = mainRow.querySelector('.custom-input');
+
+        if (btnElement.classList.contains('active')) {
+            btnElement.classList.remove('active');
+            mainRow.classList.remove('status-success', 'status-danger');
+            inputWrap.classList.remove('visible');
+            inputField.value = 0;
+            sumUpTileActualReps(tileId);
+            return;
+        }
+
+        parentButtonGroup.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        if (isSuccessful) {
+            mainRow.classList.remove('status-danger');
+            mainRow.classList.add('status-success');
+            inputWrap.classList.remove('visible');
+            inputField.value = baseReps; 
+        } else {
+            mainRow.classList.remove('status-success');
+            mainRow.classList.add('status-danger');
+            inputWrap.classList.add('visible');
+            inputField.value = baseReps; 
+            inputField.focus();
+        }
+        sumUpTileActualReps(tileId);
+    }
+
+    function sumUpTileActualReps(tileId) {
+        const container = document.getElementById(`container-${tileId}`);
+        if (!container) return;
+        const rows = container.querySelectorAll('.set-row');
+        let combinedTotal = 0;
+        rows.forEach(row => {
+            const tick = row.querySelector('.status-btn.tick');
+            const cross = row.querySelector('.status-btn.cross');
+            const inputField = row.querySelector('.custom-input');
+            if (tick.classList.contains('active') || cross.classList.contains('active')) {
+                combinedTotal += (parseInt(inputField.value) || 0);
+            }
+        });
+        document.getElementById(`act-${tileId}`).textContent = combinedTotal;
+    }
+
+    function executeLogCalculation(tileId) {
+        const tile = document.getElementById(`tile-${tileId}`);
+        const cleanExerciseName = tile.querySelector('.tile-title').getAttribute('data-name');
+        const targetSets = tile.querySelector('.input-sets').value;
+        const targetReps = tile.querySelector('.input-reps').value;
+        const actualTotal = parseInt(document.getElementById(`act-${tileId}`).textContent) || 0;
+
+        const now = new Date();
+        const uniqueId = 'log_' + now.getTime() + '_' + Math.random().toString(36).substr(2, 5);
+        const formattedTimestamp = `${now.toLocaleDateString()} ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+        const setsContainer = document.getElementById(`container-${tileId}`);
+        const singleSetRows = setsContainer.querySelectorAll('.set-row');
+        const detailedSnapshotBreakdown = [];
+
+        singleSetRows.forEach((row, idx) => {
+            const inputField = row.querySelector('.custom-input');
+            const tickBtn = row.querySelector('.status-btn.tick');
+            const crossBtn = row.querySelector('.status-btn.cross');
+            let loggedActualVal = 0;
+            if (tickBtn.classList.contains('active') || crossBtn.classList.contains('active')) {
+                loggedActualVal = parseInt(inputField.value) || 0;
+            }
+            detailedSnapshotBreakdown.push({ setNum: idx + 1, targetReps: parseInt(targetReps) || 0, actualReps: loggedActualVal });
+        });
+
+        return {
+            id: uniqueId, timestamp: formattedTimestamp, exercise: cleanExerciseName,
+            splitSignature: `${targetSets}x${targetReps}`, expectedRepsTotal: targetSets * targetReps,
+            actualRepsTotal: actualTotal, setBreakdown: detailedSnapshotBreakdown
+        };
+    }
+
+    async function commitRowToDatabase(tileId) {
+        const newLogEntryRow = executeLogCalculation(tileId);
+        const res = await fetch('/api/logs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newLogEntryRow)
+        });
+        if (res.ok) { syncLogsFromServer(); clearTileSelections(tileId); }
+    }
+
+    async function commitAllColumnsToDatabase() {
+        if (confirm("Log all current tracking blocks parameters into database?")) {
+            for (const ex of dynamicRegisteredExercises) {
+                const logData = executeLogCalculation(ex.exercise_key);
+                await fetch('/api/logs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(logData)
+                });
+                clearTileSelections(ex.exercise_key);
+            }
+            syncLogsFromServer();
+        }
+    }
+
+    async function deleteCurrentRow(logId) {
+        if(confirm("Expunge logged training block record line?")) {
+            const res = await fetch(`/api/logs/${logId}`, { method: 'DELETE' });
+            if (res.ok) syncLogsFromServer();
+        }
+    }
+
+    function showSavedRowDetails(logId) {
+        const entry = masterWorkoutLogs.find(item => item.id === logId);
+        if (!entry) return;
+
+        document.getElementById('modalExerciseTitle').textContent = `${entry.exercise} Load Distribution`;
+        document.getElementById('modalTimestampLabel').textContent = `Recorded: ${entry.timestamp} | Matrix Config: ${entry.splitSignature}`;
+
+        const container = document.getElementById('modalDetailedRowsContainer');
+        container.innerHTML = '';
+
+        entry.setBreakdown.forEach(set => {
+            const row = document.createElement('div');
+            row.className = 'modal-list-item';
+            const statusColor = set.actualReps === 0 ? 'var(--danger-color)' : (set.actualReps >= set.targetReps ? '#10b981' : '#f59e0b');
+            row.innerHTML = `<div style="font-weight:600;">Set ${set.setNum}</div><div>Target: <strong>${set.targetReps}</strong> | Completed: <span style="font-weight:bold; color:${statusColor};">${set.actualReps}</span></div>`;
+            container.appendChild(row);
+        });
+        document.getElementById('detailsModalOverlay').classList.add('active');
+    }
+
+    function closeModalWindow() { document.getElementById('detailsModalOverlay').classList.remove('active'); }
+
+    function clearTileSelections(tileId) {
+        const container = document.getElementById(`container-${tileId}`);
+        if (!container) return;
+        container.querySelectorAll('.set-row').forEach(row => row.classList.remove('status-success', 'status-danger'));
+        container.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+        container.querySelectorAll('.custom-input-wrap').forEach(w => w.classList.remove('visible'));
+        document.getElementById(`act-${tileId}`).textContent = 0;
+    }
+
+    function renderGlobalDatabaseTable() {
+        const currentFilterSetting = document.getElementById('dbFilter').value;
+        const targetTbody = document.getElementById('databaseTableBody');
+        targetTbody.innerHTML = '';
+
+        const filteredRowsList = masterWorkoutLogs.filter(log => currentFilterSetting === 'All' || log.exercise === currentFilterSetting);
+
+        if(filteredRowsList.length === 0) {
+            targetTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-secondary); padding:20px;">No prescriptive entries recorded in block ledger.</td></tr>`;
+            return;
+        }
+
+        filteredRowsList.forEach(log => {
+            const tableRow = document.createElement('tr');
+            tableRow.innerHTML = `
+                <td>${log.timestamp}</td><td><strong>${log.exercise}</strong></td><td>${log.splitSignature}</td><td>${log.expectedRepsTotal}</td>
+                <td style="font-weight:700; color:#10b981;">${log.actualRepsTotal}</td>
+                <td>
+                    <div class="action-cell">
+                        <button class="view-row-btn" onclick="showSavedRowDetails('${log.id}')">👁️</button>
+                        <button class="delete-row-btn" onclick="deleteCurrentRow('${log.id}')">🗑️</button>
+                    </div>
+                </td>`;
+            targetTbody.appendChild(tableRow);
+        });
+    }
+
+    async function wipeLocalLogs() {
+        if(confirm("Completely flush workout data tables? This can't be undone.")) {
+            const res = await fetch('/api/logs', { method: 'DELETE' });
+            if (res.ok) syncLogsFromServer();
+        }
+    }
+
+    async function handleApplicationLogout() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/login';
+    }
+
+    function promptExportChoice() {
+        if(masterWorkoutLogs.length === 0) { alert("Dataset empty."); return; }
+        generateAndDownloadCSV(masterWorkoutLogs, "AthletePerformanceExport");
+    }
+
+    function generateAndDownloadCSV(dataRowsArray, fileLabel) {
+        let csvString = "data:text/csv;charset=utf-8,Timestamp,Exercise Title,Target Configuration,Expected Reps,Actual Reps,Reps Per Set\n";
+        dataRowsArray.forEach(item => {
+            let repsPerSetString = "";
+            if (item.setBreakdown && Array.isArray(item.setBreakdown)) {
+                repsPerSetString = item.setBreakdown.map(s => s.actualReps).join(',');
+            }
+            csvString += `"${item.timestamp}","${item.exercise}","${item.splitSignature}",${item.expectedRepsTotal},${item.actualRepsTotal},"${repsPerSetString}"\n`;
+        });
+        const encodedDataUri = encodeURI(csvString);
+        const physicalAnchorNode = document.createElement("a");
+        physicalAnchorNode.setAttribute("href", encodedDataUri);
+        physicalAnchorNode.setAttribute("download", `${fileLabel}.csv`);
+        document.body.appendChild(physicalAnchorNode);
+        physicalAnchorNode.click();
+        document.body.removeChild(physicalAnchorNode);
+    }
+</script>
+</body>
+</html>

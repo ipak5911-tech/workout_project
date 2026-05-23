@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Hub - Create Profile</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .auth-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); width: 100%; max-width: 360px; }
+        h2 { margin-top: 0; color: #111827; }
+        .input-group { margin-bottom: 15px; display: flex; flex-direction: column; gap: 4px; }
+        .input-group label { font-size: 0.85rem; font-weight: 600; color: #4b5563; }
+        .input-group input { padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 0.95rem; }
+        .btn { width: 100%; padding: 12px; background: #10b981; border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+        .btn:hover { background: #059669; }
+        p { font-size: 0.9rem; text-align: center; color: #4b5563; margin-top: 15px; }
+        a { color: #3b82f6; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <h2>Sign Up</h2>
+        <form id="registerForm">
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="username" required autocomplete="username">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" required autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn">Create Profile</button>
+        </form>
+        <p>Already have an account? <a href="/login">Login here</a></p>
+    </div>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: document.getElementById('username').value, password: document.getElementById('password').value })
+            });
+            const data = await res.json();
+            if (res.ok) { alert('Registration complete! Please log in.'); window.location.href = '/login'; }
+            else { alert(data.error); }
+        });
+    </script>
+</body>
+</html>

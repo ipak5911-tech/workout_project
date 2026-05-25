@@ -1,0 +1,486 @@
+/* GLOBAL INTERFACE ROOT CONFIGURATIONS */
+:root {
+    --bg-primary: #0f172a;
+    --card-bg: #1e293b;
+    --input-bg: #334155;
+    --border-color: #475569;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent-color: #3b82f6;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --coach-btn-color: #8b5cf6;
+}
+
+[data-theme="light"] {
+    --bg-primary: #f8fafc;
+    --card-bg: #ffffff;
+    --input-bg: #f1f5f9;
+    --border-color: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --accent-color: #2563eb;
+    --success-color: #059669;
+    --danger-color: #dc2626;
+    --coach-btn-color: #7c3aed;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* MICROCYCLE PLANNED WEEKDAYS LAYOUT */
+.schedule-section h3, .database-section h3, .analytics-block-wrapper h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1.25rem;
+}
+
+.schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.schedule-day-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.schedule-day-card.off-day {
+    opacity: 0.75;
+    border-style: dashed;
+}
+
+.day-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.day-type-badge {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+}
+
+.badge-work { background-color: var(--accent-color); color: #fff; }
+.badge-off { background-color: var(--border-color); color: var(--text-primary); }
+
+.schedule-textarea {
+    width: 100%;
+    height: 105px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 4px;
+    padding: 6px;
+    font-size: 0.9rem;
+    resize: none;
+    box-sizing: border-box;
+}
+
+.day-action-btn {
+    width: 100%;
+    padding: 6px;
+    font-size: 0.78rem;
+    background-color: var(--coach-btn-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* CORE RESPONSIVE EXERCISE TILES GRID */
+.cards-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 15px;
+}
+
+.exercise-tile {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.exercise-tile.sorting-mode {
+    cursor: grab;
+    border: 2px dashed var(--accent-color);
+}
+
+.exercise-tile.drag-over-active {
+    border: 2px solid var(--success-color);
+    transform: scale(1.02);
+}
+
+.tile-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.title-text-span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.exercise-icon {
+    font-size: 1.25rem;
+}
+
+.tile-action-inline-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 4px;
+}
+
+.tile-setup-inputs {
+    display: flex;
+    gap: 10px;
+}
+
+.setup-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.setup-group input {
+    width: 100%;
+    padding: 8px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.generate-workout-btn {
+    background-color: transparent;
+    border: 1px solid var(--coach-btn-color);
+    color: var(--text-primary);
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.generate-workout-btn:hover {
+    background-color: var(--coach-btn-color);
+    color: #fff;
+}
+
+/* SET ROW COUNTERS AND ACCORDIONS */
+.sets-tracking-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sets-rows-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--input-bg);
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+}
+
+.set-row.status-success { border-color: var(--success-color); background-color: rgba(16, 185, 129, 0.08); }
+.set-row.status-danger { border-color: var(--danger-color); background-color: rgba(239, 68, 68, 0.08); }
+
+.status-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.status-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-btn.tick.active { background-color: var(--success-color); color: #fff; border-color: var(--success-color); }
+.status-btn.cross.active { background-color: var(--danger-color); color: #fff; border-color: var(--danger-color); }
+
+.custom-input-wrap {
+    display: none;
+    width: 50px;
+}
+
+.custom-input-wrap.visible {
+    display: block;
+}
+
+.custom-input {
+    width: 100%;
+    padding: 4px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 4px;
+    text-align: center;
+}
+
+.tile-summary-box {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: center;
+    margin: 4px 0;
+}
+
+/* GENERAL BUTTON STYLES */
+.btn {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.btn-danger { background-color: var(--danger-color); }
+.sorting-active { background-color: var(--success-color) !important; }
+
+/* MONTHLY MATRIX TRAINING CALENDAR LAYOUT */
+.calendar-day-cell {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    min-height: 85px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    box-sizing: border-box;
+}
+
+.calendar-day-cell.empty-cell {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.calendar-day-cell .cell-date-num {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--text-secondary);
+}
+
+.calendar-day-cell.current-today {
+    border: 2px solid var(--coach-btn-color);
+}
+
+.calendar-workout-indicator {
+    background-color: rgba(16, 185, 129, 0.12);
+    border-left: 3px solid var(--success-color);
+    color: var(--text-primary);
+    font-size: 0.7rem;
+    padding: 2px 4px;
+    border-radius: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.calendar-workout-indicator:hover {
+    background-color: rgba(16, 185, 129, 0.25);
+}
+
+/* PERFORMANCE LEDGER SCROLLBAR ADJUSTMENTS */
+.table-scroll-wrapper {
+    overflow-x: auto;
+    overflow-y: auto;                  
+    max-height: 320px;                 
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.db-table thead tr {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--card-bg);
+}
+
+.db-table th, .db-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.action-cell {
+    display: flex;
+    gap: 6px;
+}
+
+.action-cell button {
+    background: none;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+/* MODAL CONFIGURATIONS */
+.modal-overlay.active { display: flex !important; }
+.modal-list-item {
+    display: flex;
+    justify-content: space-between;
+    background: var(--input-bg);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.88rem;
+}
+
+/* ⚡️ INTERACTIVE TREND CHARTS WRAPPER ENGINE ⚡️ */
+.analytics-block-wrapper.visible { display: block !important; }
+
+.chart-wrapper {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    padding: 15px;
+    border-radius: 8px;
+    height: 320px; /* Slightly taller layout wrapper to fit header controls */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    transition: all 0.25s ease-in-out;
+}
+
+/* FULLSCREEN LIGHTBOX MODE TOGGLE CONFIGURATION */
+.chart-wrapper.fullscreen-active {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    border-radius: 0;
+    padding: 30px;
+    background-color: var(--bg-primary);
+}
+
+.chart-controls-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chart-title-label {
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+/* TIMEFRAME TAB CONTROL BUTTONS */
+.timeframe-switch-group {
+    display: flex;
+    background: var(--input-bg);
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+.time-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.time-tab-btn.active {
+    background-color: var(--accent-color);
+    color: #ffffff;
+}
+
+.fullscreen-toggle-btn {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.fullscreen-toggle-btn:hover {
+    background: var(--border-color);
+}
+
+.chart-canvas-container {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+}
